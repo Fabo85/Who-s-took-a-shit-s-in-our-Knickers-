@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meme Gallery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a2e;
+            --accent-hot: #ff2e63;
+            --accent-neon: #08f7fe;
+            --accent-yellow: #ffe66d;
+            --text-primary: #ffffff;
+            --card-bg: #16213e;
+        }
+
+        .dark {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a2e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Neue', cursive;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .bg-chaos {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(255, 46, 99, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(8, 247, 254, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(255, 230, 109, 0.05) 0%, transparent 70%);
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        header {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, transparent 100%);
+        }
+
+        h1 {
+            font-family: 'Bangers', cursive;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, var(--accent-hot) 0%, var(--accent-yellow) 50%, var(--accent-neon) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+            animation: titlePulse 3s ease-in-out infinite;
+            transform: rotate(-2deg);
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: rotate(-2deg) scale(1); }
+            50% { transform: rotate(-2deg) scale(1.02); }
+        }
+
+        .subtitle {
+            font-family: 'Permanent Marker', cursive;
+            color: var(--accent-neon);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+            opacity: 0.8;
+        }
+
+        .gallery {
+            position: relative;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            padding: 1rem 1.5rem 3rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .meme-card {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--card-bg);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: cardEntry 0.6s ease-out backwards;
+        }
+
+        .meme-card:nth-child(1) { animation-delay: 0.05s; }
+        .meme-card:nth-child(2) { animation-delay: 0.1s; }
+        .meme-card:nth-child(3) { animation-delay: 0.15s; }
+        .meme-card:nth-child(4) { animation-delay: 0.2s; }
+        .meme-card:nth-child(5) { animation-delay: 0.25s; }
+        .meme-card:nth-child(6) { animation-delay: 0.3s; }
+        .meme-card:nth-child(7) { animation-delay: 0.35s; }
+        .meme-card:nth-child(8) { animation-delay: 0.4s; }
+        .meme-card:nth-child(9) { animation-delay: 0.45s; }
+        .meme-card:nth-child(10) { animation-delay: 0.5s; }
+        .meme-card:nth-child(11) { animation-delay: 0.55s; }
+        .meme-card:nth-child(12) { animation-delay: 0.6s; }
+        .meme-card:nth-child(13) { animation-delay: 0.65s; }
+        .meme-card:nth-child(14) { animation-delay: 0.7s; }
+
+        @keyframes cardEntry {
+            from {
+                opacity: 0;
+                transform: translateY(40px) rotate(3deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotate(0);
+            }
+        }
+
+        .meme-card:hover {
+            transform: translateY(-8px) rotate(1deg);
+            box-shadow:
+                0 20px 50px rgba(255, 46, 99, 0.3),
+                0 0 30px rgba(8, 247, 254, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .meme-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            transition: border-color 0.3s;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .meme-card:hover::before {
+            border-color: var(--accent-hot);
+        }
+
+        .meme-card img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .meme-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .meme-number {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--accent-hot);
+            color: white;
+            font-family: 'Bangers', cursive;
+            font-size: 1.2rem;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        .zoom-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--accent-neon);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 5;
+        }
+
+        .meme-card:hover .zoom-hint {
+            opacity: 1;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            animation: zoomIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content img {
+            max-width: 100%;
+            max-height: 85vh;
+            border-radius: 12px;
+            box-shadow: 0 0 60px rgba(255, 46, 99, 0.4);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            background: var(--accent-hot);
+            border: none;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--accent-neon);
+            transform: rotate(90deg);
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--accent-neon);
+            color: var(--accent-neon);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-nav:hover {
+            background: var(--accent-neon);
+            color: var(--bg-primary);
+        }
+
+        .modal-prev {
+            left: -70px;
+        }
+
+        .modal-next {
+            right: -70px;
+        }
+
+        .modal-counter {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-primary);
+            font-family: 'Bangers', cursive;
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 1rem;
+                padding: 1rem;
+            }
+
+            .meme-number {
+                width: 28px;
+                height: 28px;
+                font-size: 0.9rem;
+            }
+
+            .modal-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+
+            .modal-prev {
+                left: 10px;
+            }
+
+            .modal-next {
+                right: 10px;
+            }
+
+            .modal-close {
+                top: -45px;
+                width: 38px;
+                height: 38px;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--accent-hot), var(--accent-neon));
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-chaos"></div>
+    <div class="noise"></div>
+
+    <header>
+        <h1>🔥 MEME ZONE 🔥</h1>
+        <p class="subtitle">tap to zoom • swipe for more chaos</p>
+    </header>
+
+    <main class="gallery" id="gallery"></main>
+
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">✕</button>
+            <button class="modal-nav modal-prev" id="modalPrev">‹</button>
+            <img src="" alt="Meme" id="modalImg">
+            <button class="modal-nav modal-next" id="modalNext">›</button>
+            <div class="modal-counter" id="modalCounter"></div>
+        </div>
+    </div>
+
+    <script>
+        const memes = [
+            { url: "https://pfst.cf2.poecdn.net/base/image/6adae20642808bd42da3dc746d38243f0aef430017beb0f613bed1bbbb86869e?w=1686&h=2048" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/c32e29e3cc68a2919641281933082f3d7a9d378fdf36775dc799e2794de81bb1?w=1638&h=2048" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/a26bf5adec46f85b1050917b9f6ef46db72273a24420f6f74047e1c56020f71a?w=1638&h=2048" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/ea54e34a0d55a1ba9ec08818ec7bf473128edf0858caab7f6fcf28b04eb64042?w=1439&h=1919" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/9e9b63f8de212f6511fade3806ad4b3022b1cdb5727891173fa30417170d7af7?w=1024&h=1024" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/f5efd24d83496539058ac1710d6ce25c3a240e51d09b80dec36360e2e730624b?w=1542&h=2048" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/0dfad502232dc162a97a0403dc3d2c32ac65ed57889b2daf9e4da9cff096cadd?w=1456&h=1274" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/a482f880c694feba9745e3e363e8168a906ca0d1f2d9c949786116266224f9d8?w=1650&h=2048" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/fb2f5847241ea10d3091fda9d1fceea8d7bdff7fdf48da653ac6154b3c3ddb98?w=1080&h=1350" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/3e8c21f430a835ff27e56710017ab225e329adee5adb09f5ae85b47244099edc?w=1080&h=1080" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/cbfa92dc5211afe706a39f70462a13d1b1b8f5901aebb4b19257d66dfa12c2c9?w=1007&h=748" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/53917d8948501466faa9802dd299a4d9d01c4544674cb20bab2161c4ce451c34?w=1080&h=2125" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/1f06f93c14cb580d689910224c33ab283f87e9aaae38acb1a380ae7a48017dad?w=1080&h=1350" },
+            { url: "https://pfst.cf2.poecdn.net/base/image/c7d97d7159abaaf0791ec610bda08d77efa54724e569a56e0b43bece19ae579e?w=1320&h=1350" }
+        ];
+
+        let currentIndex = 0;
+
+        const gallery = document.getElementById('gallery');
+        const modal = document.getElementById('modal');
+        const modalImg = document.getElementById('modalImg');
+        const modalCounter = document.getElementById('modalCounter');
+
+        // Build gallery
+        memes.forEach((meme, index) => {
+            const card = document.createElement('div');
+            card.className = 'meme-card';
+            card.innerHTML = `
+                <span class="meme-number">${index + 1}</span>
+                <img src="${meme.url}" alt="Meme ${index + 1}" loading="lazy">
+                <span class="zoom-hint">👆 Tap to zoom</span>
+            `;
+            card.addEventListener('click', () => openModal(index));
+            gallery.appendChild(card);
+        });
+
+        function openModal(index) {
+            currentIndex = index;
+            updateModal();
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function updateModal() {
+            modalImg.src = memes[currentIndex].url;
+            modalCounter.textContent = `${currentIndex + 1} / ${memes.length}`;
+        }
+
+        function nextMeme() {
+            currentIndex = (currentIndex + 1) % memes.length;
+            updateModal();
+        }
+
+        function prevMeme() {
+            currentIndex = (currentIndex - 1 + memes.length) % memes.length;
+            updateModal();
+        }
+
+        document.getElementById('modalClose').addEventListener('click', closeModal);
+        document.getElementById('modalNext').addEventListener('click', nextMeme);
+        document.getElementById('modalPrev').addEventListener('click', prevMeme);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('active')) return;
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'ArrowRight') nextMeme();
+            if (e.key === 'ArrowLeft') prevMeme();
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        modal.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        modal.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) nextMeme();
+                else prevMeme();
+            }
+        }
+
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+</body>
+</html>
+
